@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body onload="chargerCategories()">
+    <!-- Exemple HTML de base (à inclure dans ta page si pas déjà fait) -->
+<select id="categorie"></select>
+<form id="formResa" onsubmit="ajouterReservation(); return false;">
+  <input type="text" id="nom" placeholder="Nom" required />
+  <input type="date" id="date" required />
+  <input type="number" id="nb" placeholder="Nombre" required />
+  <button type="submit">Ajouter</button>
+</form>
+<table border="1" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Nom</th><th>Catégorie</th><th>Date</th><th>Nombre</th><th>Total</th><th>Actions</th>
+    </tr>
+  </thead>
+  <tbody id="tabResa"></tbody>
+</table>
+<button onclick="envoyerPaiement()">Valider Paiement</button>
+
+
+</body>
+<script>
+    // Liste des catégories
+var categories = [
+  { "accès_backstage": 0, "categorie": "Standard", "position": "34.023199,-6.852609", "prix": 800 },
+  { "accès_backstage": 0, "categorie": "Gold", "position": "34.025265,-6.843190", "prix": 1300 },
+  { "accès_backstage": 1, "categorie": "VIP", "position": "34.029862,-6.834452", "prix": 1800 }
+];
+
+// Chargement du menu déroulant avec insertAdjacentHTML
+function chargerCategories() {
+  var listed = document.getElementById("categorie");
+  for (var elt of categories) {
+    listed.insertAdjacentHTML("beforeend", `<option value="${elt.prix}">${elt.categorie}</option>`);
+  }
+}
+
+// Ajouter une réservation avec insertAdjacentHTML
+function ajouterReservation() {
+  var i = document.getElementById("categorie").selectedIndex;
+  var nom = document.getElementById("nom").value.trim();
+  var date = document.getElementById("date").value;
+  var nb = parseInt(document.getElementById("nb").value);
+
+  if (!nom || !date || isNaN(nb)) {
+    alert("Tous les champs sont obligatoires");
+    return;
+  }
+
+  var cat = categories[i];
+  var total = nb * cat.prix;
+
+  var ligne = `
+    <tr>
+      <td>${nom}</td>
+      <td>${cat.categorie}</td>
+      <td>${date}</td>
+      <td>${nb}</td>
+      <td>${total}</td>
+      <td>
+        <button type="button" onclick="modifierReservation(this)">Modifier</button>
+        <button type="button" onclick="supprimerReservation(this)">Annuler</button>
+        <button type="button" onclick="alert('Paiement validé')">Payer</button>
+      </td>
+    </tr>
+  `;
+
+  document.getElementById("tabResa").insertAdjacentHTML("beforeend", ligne);
+  document.getElementById("formResa").reset();
+}
+
+// Supprimer une réservation
+function supprimerReservation(btn) {
+ btn.parentElement.parentElement.remove()
+}
+
+// Modifier une réservation
+function modifierReservation(btn) {
+  var ligne = btn.parentNode.parentNode;
+  var cellules = ligne.getElementsByTagName("td");
+
+  document.getElementById("nom").value = cellules[0].textContent;
+  document.getElementById("date").value = cellules[2].textContent;
+  document.getElementById("nb").value = cellules[3].textContent;
+
+  var select = document.getElementById("categorie");
+  var cat = cellules[1].textContent;
+  for (var i = 0; i < select.options.length; i++) {
+    if (select.options[i].text === cat) {
+      select.selectedIndex = i;
+      break;
+    }
+  }
+
+  ligne.remove();
+}
+
+
+// Paiement général
+function envoyerPaiement() {
+  alert("Paiement validé");
+}
+
+</script>
+</html>
